@@ -1,7 +1,7 @@
 import { Matrix, Vector } from "@kube/math";
 
-import { createCubeStripes } from "./createStripes";
-import { facePath, isFaceFacingCamera } from "./Face";
+import { createCubeStripes } from "./createStripes.ts";
+import { facePath, isFaceFacingCamera } from "./Face.ts";
 
 // Translations in space to get a cube surrounded by 6 cubes
 // This defines the pattern

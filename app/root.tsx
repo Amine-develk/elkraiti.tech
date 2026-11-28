@@ -16,10 +16,10 @@ import { createMetaTags } from "./utils/meta";
 
 export const meta: MetaFunction = () => {
   return createMetaTags({
-    title: "KUBE — Software & Design",
+    title: "Amine El Kraiti — Software Engineer",
     description:
-      "Freelance Software Engineer specializing in frontend development, UI/UX design, and web technologies. Building modern, user-centered digital experiences.",
-    url: "https://kube.io",
+      "Software engineer building software applications, with a focus on backend development and API design.",
+    url: "https://elkraiti.tech",
   });
 };
 
@@ -52,20 +52,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="alternate"
-          type="application/rss+xml"
-          title="kube.io — Blog"
-          href="/rss.xml"
-        />
-        <link
-          rel="alternate"
           type="application/atom+xml"
-          title="kube.io — Blog (Atom)"
+          title="elkraiti.tech - Projects (Atom)"
           href="/atom.xml"
         />
         <link
           rel="alternate"
           type="application/feed+json"
-          title="kube.io — Blog (JSON Feed)"
+          title="elkraiti.tech - Projects (JSON Feed)"
           href="/feed.json"
         />
         <link
@@ -82,7 +76,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <>
             <script
               defer
-              data-domain="kube.io"
+              data-domain="elkraiti.tech"
               src="https://plausible.io/js/script.outbound-links.tagged-events.js"
             />
             <script children="window.plausible = window.plausible || function() { (window.plausible.q = window.plausible.q || []).push(arguments) }" />

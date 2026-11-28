@@ -12,9 +12,13 @@ export type TimelineItem = {
 
 export type TimelineProps = {
   timeline: TimelineItem[];
+  subtitleInline?: boolean;
 };
 
-export const Timeline: React.FC<TimelineProps> = ({ timeline }) => {
+export const Timeline: React.FC<TimelineProps> = ({
+  timeline,
+  subtitleInline = false,
+}) => {
   return (
     <ul className="flex flex-col gap-16 mt-4">
       {timeline.map((line, index) => (
@@ -35,9 +39,16 @@ export const Timeline: React.FC<TimelineProps> = ({ timeline }) => {
               {line.place && (
                 <span className="text-gray-500">{line.place}</span>
               )}
+              {subtitleInline && (
+                <span className="text-gray-500 text-[1.1rem]">
+                  {line.subtitle}
+                </span>
+              )}
             </div>
 
-            <div className="text-[1.5rem] leading-6">{line.subtitle}</div>
+            {!subtitleInline && (
+              <div className="text-[1.5rem] leading-6">{line.subtitle}</div>
+            )}
 
             {line.description && (
               <div className="text-[1.05rem] space-y-2 leading-[1.4rem]">

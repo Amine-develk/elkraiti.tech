@@ -1,3 +1,5 @@
+import type { ProjectMetadata } from "../data/projects";
+
 export interface MetaConfig {
   title: string;
   description: string;
@@ -9,11 +11,11 @@ export interface MetaConfig {
 }
 
 export const DEFAULT_META = {
-  siteName: "kube.io",
-  author: "kube",
-  twitterHandle: "@KubeKhrm",
+  siteName: "elkraiti.tech",
+  author: "amine",
+  twitterHandle: "",
   locale: "en_US",
-  defaultImage: "https://kube.io/og-image.png",
+  defaultImage: "https://elkraiti.tech/og-image.png",
 };
 
 export function createMetaTags(config: MetaConfig) {
@@ -48,8 +50,6 @@ export function createMetaTags(config: MetaConfig) {
 
     // Twitter Card
     { name: "twitter:card", content: "summary_large_image" },
-    { name: "twitter:site", content: DEFAULT_META.twitterHandle },
-    { name: "twitter:creator", content: DEFAULT_META.twitterHandle },
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
     { name: "twitter:image", content: image },
@@ -60,6 +60,13 @@ export function createMetaTags(config: MetaConfig) {
     { name: "robots", content: "index, follow" },
     { name: "language", content: "en" },
   ];
+
+  if (DEFAULT_META.twitterHandle) {
+    tags.push(
+      { name: "twitter:site", content: DEFAULT_META.twitterHandle },
+      { name: "twitter:creator", content: DEFAULT_META.twitterHandle },
+    );
+  }
 
   // Add article-specific meta
   if (type === "article" && publishDate) {
@@ -81,47 +88,33 @@ export function createMetaTags(config: MetaConfig) {
   return tags;
 }
 
-export function createBlogPostMeta(post: {
-  title: string;
-  description: string;
-  slug: string;
-  date: string;
-  image?: string;
-}) {
-  const url = `https://${DEFAULT_META.siteName}/blog/${post.slug}`;
-  const publishDate = new Date(post.date).toISOString();
-  const title = `${post.title} — ${DEFAULT_META.siteName}`;
+export function createProjectMeta(project: ProjectMetadata) {
+  const url = `https://${DEFAULT_META.siteName}/projects/${project.slug}`;
+  const publishDate = new Date(project.date).toISOString();
+  const title = `${project.title} — ${DEFAULT_META.siteName}`;
 
-  // Generate OG image URL for blog posts
-  const ogImageUrl = `https://${DEFAULT_META.siteName}/blog/${post.slug}/og-image.png`;
+  const ogImageUrl = `https://${DEFAULT_META.siteName}/projects/${project.slug}/og-image.png`;
 
   return createMetaTags({
     title,
-    description: post.description,
+    description: project.description,
     url,
-    image: post.image || ogImageUrl,
+    image: project.image || ogImageUrl,
     type: "article",
     publishDate,
     modifiedDate: publishDate,
   });
 }
 
-export function createStructuredData(post: {
-  title: string;
-  description: string;
-  slug: string;
-  date: string;
-  image?: string;
-}) {
-  // Generate OG image URL for blog posts
-  const ogImageUrl = `https://${DEFAULT_META.siteName}/blog/${post.slug}/og-image.png`;
+export function createProjectStructuredData(project: ProjectMetadata) {
+  const ogImageUrl = `https://${DEFAULT_META.siteName}/projects/${project.slug}/og-image.png`;
 
   return {
     "@context": "https://schema.org",
-    "@type": "BlogPosting",
-    headline: post.title,
-    description: post.description,
-    image: post.image || ogImageUrl,
+    "@type": "CreativeWork",
+    name: project.title,
+    description: project.description,
+    image: project.image || ogImageUrl,
     author: {
       "@type": "Person",
       name: DEFAULT_META.author,
@@ -135,11 +128,11 @@ export function createStructuredData(post: {
         url: `https://${DEFAULT_META.siteName}/logo.png`,
       },
     },
-    datePublished: post.date,
-    dateModified: post.date,
+    dateCreated: project.date,
+    dateModified: project.date,
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `https://${DEFAULT_META.siteName}/blog/${post.slug}`,
+      "@id": `https://${DEFAULT_META.siteName}/projects/${project.slug}`,
     },
   };
 }

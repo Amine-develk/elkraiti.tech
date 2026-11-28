@@ -2,15 +2,17 @@ import type { LoaderFunctionArgs } from "react-router";
 import { escapeXml, getFeedData } from "../data/feeds";
 
 export async function loader(_: LoaderFunctionArgs) {
-  const { posts, config } = getFeedData();
+  const { projects, config } = getFeedData();
 
-  const entries = posts
-    .map((post) => {
-      const link = `${config.origin}/blog/${post.slug}`;
-      const title = escapeXml(post.title);
-      const description = post.description ? escapeXml(post.description) : "";
-      const published = new Date(post.date).toISOString();
-      const updated = new Date(post.date).toISOString(); // Assuming publish date = update date
+  const entries = projects
+    .map((project) => {
+      const link = `${config.origin}/projects/${project.slug}`;
+      const title = escapeXml(project.title);
+      const description = project.description
+        ? escapeXml(project.description)
+        : "";
+      const published = new Date(project.date).toISOString();
+      const updated = new Date(project.date).toISOString(); // Assuming publish date = update date
 
       return `  <entry>
     <title>${title}</title>

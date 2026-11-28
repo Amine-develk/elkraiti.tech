@@ -1,5 +1,5 @@
 export const FLAGS = {
-  BLOG: true,
+  PROJECTS: true,
   WORKSHOP: false,
   HIRE_ME: false,
 };

@@ -200,7 +200,10 @@ export const TimelineDateSquare: React.FC<TimelineDateSquareProps> = ({
   </View>
 );
 
-const Timeline: React.FC<TimelineProps> = ({ timeline }) => {
+const Timeline: React.FC<TimelineProps> = ({
+  timeline,
+  subtitleInline = false,
+}) => {
   return (
     <View style={{ gap: 20, flexShrink: 0 }}>
       {timeline.map((line, index) => (
@@ -217,10 +220,15 @@ const Timeline: React.FC<TimelineProps> = ({ timeline }) => {
             <View style={{ flexDirection: "row", gap: 6, fontSize: 13 }}>
               <Text style={{ fontWeight: 600 }}>{line.title}</Text>
               {line.place && <Text>{line.place}</Text>}
+              {subtitleInline && (
+                <Text style={{ color: "#4A5568" }}>{line.subtitle}</Text>
+              )}
             </View>
-            <Text style={{ fontSize: 13, lineHeight: 1.2, marginTop: 2 }}>
-              {line.subtitle}
-            </Text>
+            {!subtitleInline && (
+              <Text style={{ fontSize: 13, lineHeight: 1.2, marginTop: 2 }}>
+                {line.subtitle}
+              </Text>
+            )}
             {line.description && (
               <View
                 style={{
@@ -320,6 +328,21 @@ const CV = () => (
           Experience
         </Text>
         <Timeline timeline={cv.work} />
+      </View>
+
+      <View id="certificates" style={{ gap: 20 }}>
+        <Text
+          style={{
+            textTransform: "uppercase",
+            fontWeight: 200,
+            fontSize: 16,
+            letterSpacing: 1,
+            marginLeft: -1,
+          }}
+        >
+          Certificates
+        </Text>
+        <Timeline timeline={cv.certificates} subtitleInline />
       </View>
     </Page>
   </Document>

@@ -8,9 +8,9 @@ import {
 } from "motion/react";
 import { useEffect, useId } from "react";
 
-import { cn } from "../../utils";
-import { facePath } from "./Face";
-import { createCube } from "./createCube";
+import { cn } from "../../utils/index.ts";
+import { facePath } from "./Face.ts";
+import { createCube } from "./createCube.tsx";
 
 const VIEWBOX = [-50, -50, 100, 100].toString();
 

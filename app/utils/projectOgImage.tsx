@@ -1,10 +1,9 @@
 import { Resvg } from "@resvg/resvg-js";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import type { LoaderFunctionArgs } from "react-router";
-import { createBackground } from "../../components/Logo/createBackground.tsx";
-import { cubeStaticPath } from "../../components/Logo/index.tsx";
-import { getPost, Post } from "../../data/blog.ts";
+import { createBackground } from "../components/Logo/createBackground.tsx";
+import { cubeStaticPath } from "../components/Logo/index.tsx";
+import type { Project } from "../data/projects/index.ts";
 
 // Precompute kube background pattern (same params as root.css.ts)
 const kubeBackground = createBackground(110, 6, 0.1, 0.7);
@@ -17,8 +16,9 @@ const PADDING_Y = 58;
 const LOGO_SIZE = 85;
 const PADDING_INTERNAL = 27;
 
-// React component for the OG card SVG with blog post data
-const OGCard: React.FC<Post> = ({ title, cardTitleOffsetY }) => {
+const OGCard: React.FC<
+  Pick<Project, "title" | "cardTitleOffsetY">
+> = ({ title, cardTitleOffsetY }) => {
   return (
     <svg
       width={CARD_WIDTH}
@@ -123,7 +123,7 @@ const OGCard: React.FC<Post> = ({ title, cardTitleOffsetY }) => {
         </svg>
       </g>
 
-      {/* Blog post title beneath the logo */}
+      {/* Project title beneath the logo */}
       <text
         x={PADDING_LEFT}
         y={
@@ -160,56 +160,29 @@ const OGCard: React.FC<Post> = ({ title, cardTitleOffsetY }) => {
   );
 };
 
-export async function loader({ params }: LoaderFunctionArgs) {
-  try {
-    // Get the blog post slug from the URL params
-    const { slug } = params;
+export function createProjectOgImage(
+  project: Pick<Project, "title" | "cardTitleOffsetY">,
+) {
+  const svgString = renderToStaticMarkup(
+    <OGCard
+      title={project.title}
+      cardTitleOffsetY={project.cardTitleOffsetY}
+    />,
+  );
 
-    if (!slug) {
-      throw new Error("No slug provided");
-    }
+  const interFontFiles = [100, 200, 300, 400, 500, 600, 700, 800, 900].map(
+    (weight) => `public/fonts/inter/Inter-${weight}.ttf`,
+  );
 
-    // Load the blog post
-    const post = getPost(slug);
+  const resvg = new Resvg(svgString, {
+    font: {
+      loadSystemFonts: false,
+      fontFiles: interFontFiles,
+    },
+    background: "rgba(255, 255, 255, 0)",
+  });
 
-    // Render the React SVG component to string with blog post title and embedded font
-    const svgString = renderToStaticMarkup(<OGCard {...post} />);
+  const pngBuffer = resvg.render().asPng();
 
-    // Local Inter font files (ensure `pnpm fonts:inter` has been run)
-    const interFontFiles = [100, 200, 300, 400, 500, 600, 700, 800, 900].map(
-      (w) => `public/fonts/inter/Inter-${w}.ttf`,
-    );
-
-    // Convert SVG to PNG using ReSVG (font embedded via @font-face + fontFiles for shaping)
-    const resvg = new Resvg(svgString, {
-      font: {
-        loadSystemFonts: false,
-        fontFiles: interFontFiles,
-      },
-      background: "rgba(255, 255, 255, 0)",
-    });
-
-    // Render to PNG buffer
-    const pngData = resvg.render();
-    const pngBuffer = pngData.asPng();
-
-    return new Response(new Uint8Array(pngBuffer), {
-      headers: {
-        "Content-Type": "image/png",
-        "Cache-Control": "public, max-age=3600", // Cache for 1 hour
-        "Access-Control-Allow-Origin": "*",
-        "Content-Length": pngBuffer.length.toString(),
-      },
-    });
-  } catch (error) {
-    console.error("Error generating blog post OG image:", error);
-
-    // Return a simple error response
-    return new Response("Image generation failed", {
-      status: 500,
-      headers: {
-        "Content-Type": "text/plain",
-      },
-    });
-  }
+  return new Uint8Array(pngBuffer);
 }

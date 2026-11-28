@@ -1,0 +1,56 @@
+---
+title: Nightflex
+slug: nightflex
+date: 2026-11-17
+description: A team-built video streaming platform that streams BitTorrent downloads while they are still in progress.
+repositoryUrl: https://github.com/aboubakr-jelloulat/nightflex
+published: true
+---
+
+<ul className="flex gap-2 flex-wrap">
+  {[
+    "React",
+    "TypeScript",
+    "Vite",
+    "React Router",
+    "Python",
+    "FastAPI",
+    "PostgreSQL",
+    "SQLAlchemy",
+    "Docker",
+    "Nginx",
+  ].map((item) => (
+    <li
+      key={item}
+      className="border-gray-400 text-gray-400 border rounded-sm text-[0.7rem] uppercase px-[3px] py-px whitespace-nowrap list-none"
+    >
+      {item}
+    </li>
+  ))}
+</ul>
+
+## Overview
+
+Nightflex is a video-streaming platform built as part of the 42 curriculum. It lets people discover movies and start watching a BitTorrent download as soon as enough video data is available, while the rest continues downloading in the background.
+
+The application is split into independent services, with a React and TypeScript frontend and a Python/FastAPI backend. Docker Compose brings the services and supporting infrastructure together.
+
+## My contribution
+
+I worked as a project manager and developer. I coordinated planning, task ownership, and team communication, and designed and implemented the authentication service.
+
+The authentication work includes account registration, email verification, password-based sign-in, OAuth 2.0 sign-in and account linking, email-based two-factor verification, session management, password recovery, and profile management.
+
+## Product features
+
+- Discover movies, search titles, and browse categories.
+- Start or reuse a torrent download and track its progress.
+- Stream supported video while the download continues, with HTTP byte-range seeking.
+- Save movies to a watchlist, keep watch history, and leave comments.
+- Convert MKV video to browser-compatible fragmented MP4 with FFmpeg when needed.
+- Protect services with HTTPS, a web application firewall, rate limits, and centrally managed secrets.
+- Monitor services and infrastructure with Prometheus and Grafana.
+
+## Team
+
+Nightflex was built by a four-person team. Service ownership was split across authentication, torrent downloads, discovery and streaming, social features, cybersecurity, and monitoring.

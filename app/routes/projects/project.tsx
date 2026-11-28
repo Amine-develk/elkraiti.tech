@@ -1,47 +1,39 @@
-import { type Route } from "./+types/post";
+import { type Route } from "./+types/project";
 
-import Giscus from "@giscus/react";
-
-import type { MDXProvider } from "@mdx-js/react";
+import GithubIcon from "../../components/icons/Github";
 import { Link } from "react-router";
 import { TimelineDateSquare } from "../../components/DateSquare";
-import { getPost } from "../../data/blog";
-import { createBlogPostMeta, createStructuredData } from "../../utils/meta";
+import { getProject } from "../../data/projects";
+import {
+  createProjectMeta,
+  createProjectStructuredData,
+} from "../../utils/meta";
 
 export const meta: Route.MetaFunction = ({ params }) => {
-  try {
-    const article = getPost(params.slug);
-    return createBlogPostMeta(article);
-  } catch (error) {
-    // Fallback if article not found
-    return [
-      { title: "Article not found — kube.io" },
-      {
-        name: "description",
-        content: "The requested article could not be found.",
-      },
-      { name: "robots", content: "noindex, nofollow" },
-    ];
-  }
+  const project = getProject(params.slug);
+  if (project) return createProjectMeta(project);
+
+  return [
+    { title: "Project not found — elkraiti.tech" },
+    {
+      name: "description",
+      content: "The requested project could not be found.",
+    },
+    { name: "robots", content: "noindex, nofollow" },
+  ];
 };
 
-export default function BlogIndex({ params }: Route.ComponentProps) {
-  const article = getPost(params.slug);
+export default function ProjectPage({ params }: Route.ComponentProps) {
+  const project = getProject(params.slug);
+  if (!project) return <div>Project not found</div>;
 
-  if (!article) {
-    return <div>Article not found</div>;
-  }
+  const { slug } = project;
+  const date = new Date(project.date);
+  const ProjectContent = project.content;
+  const titleFontSizeMobile = `${4 * (project.titleMobileSizeRatio ?? 1)}rem`;
 
-  const { slug } = article;
-
-  const date = new Date(article.date);
-
-  const Article: typeof MDXProvider = article.content;
-
-  const titleFontSizeMobile = `${4 * (article.titleMobileSizeRatio ?? 1)}rem`;
-
-  // Structured data for the article
-  const structuredData = createStructuredData(article);
+  // Structured data for this project.
+  const structuredData = createProjectStructuredData(project);
 
   return (
     <div
@@ -58,30 +50,23 @@ export default function BlogIndex({ params }: Route.ComponentProps) {
         }}
       />
 
-      <link
-        rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
-        integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+"
-        crossOrigin="anonymous"
-      />
-
       <h1
         className={`text-[1.8rem] sm:text-[2rem] tracking-wide font-light mb-1`}
       >
-        <Link to="/blog" viewTransition>
+        <Link to="/projects" viewTransition>
           <span
-            style={{ viewTransitionName: "hero-title-blog" }}
+            style={{ viewTransitionName: "hero-title-projects" }}
             className="[view-transition-class:herotitle]"
           >
-            Projects /
+            Projects
           </span>
         </Link>
       </h1>
 
-      <div style={{ viewTransitionName: `blog-article-container-${slug}` }}>
+      <div style={{ viewTransitionName: `project-container-${slug}` }}>
         <div className="flex gap-6 mb-14">
           <TimelineDateSquare
-            style={{ viewTransitionName: `blog-article-date-${slug}` }}
+            style={{ viewTransitionName: `project-date-${slug}` }}
             className="mt-[0.59rem]"
             date={{
               year: date.getUTCFullYear(),
@@ -89,14 +74,27 @@ export default function BlogIndex({ params }: Route.ComponentProps) {
               day: date.getUTCDate(),
             }}
           />
-          <h1 className="text-(size:--titleFontSizeMobile) leading-(--titleFontSizeMobile) sm:text-[4rem] sm:leading-[4rem] lg:text-[5rem] lg:leading-[4.7rem] md:text-[4rem] md:leading-[3.9rem] tracking-wide font-bold mt-[3px]">
-            <span
-              style={{ viewTransitionName: `blog-article-title-${slug}` }}
-              className="[view-transition-class:article-title]"
-            >
-              {article.title}
-            </span>
-          </h1>
+          <div className="flex min-w-0 flex-1 items-start gap-4">
+            <h1 className="min-w-0 flex-1 text-(size:--titleFontSizeMobile) leading-(--titleFontSizeMobile) sm:text-[4rem] sm:leading-[4rem] lg:text-[5rem] lg:leading-[4.7rem] md:text-[4rem] md:leading-[3.9rem] tracking-wide font-bold mt-[3px]">
+              <span
+                style={{ viewTransitionName: `project-title-${slug}` }}
+                className="[view-transition-class:project-title]"
+              >
+                {project.title}
+              </span>
+            </h1>
+            {project.repositoryUrl && (
+              <a
+                href={project.repositoryUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`View ${project.title} on GitHub`}
+                className="ml-auto mt-2 shrink-0 rounded-sm text-gray-500 hover:text-gray-900 dark:hover:text-gray-100"
+              >
+                <GithubIcon className="h-7 w-7 fill-current sm:h-8 sm:w-8" />
+              </a>
+            )}
+          </div>
         </div>
 
         <div className="space-y-6 text-[16px] leading-[22px]">
@@ -104,7 +102,7 @@ export default function BlogIndex({ params }: Route.ComponentProps) {
            * Auto‑slug + id for level-1 headings so they can be linked via #fragment.
            * Keeps track of used ids to ensure uniqueness when duplicate titles appear.
            */}
-          <Article
+          <ProjectContent
             components={(() => {
               const slugify = (text: string) =>
                 text
@@ -150,7 +148,7 @@ export default function BlogIndex({ params }: Route.ComponentProps) {
                   return (
                     <h2
                       id={id}
-                      className="group scroll-mt-30 relative text-[27px] leading-[28px] mt-[100px] font-bold font-sans"
+                      className="group scroll-mt-30 relative text-[27px] leading-[30px] mt-10 font-bold font-sans"
                     >
                       <a
                         href={`#${id}`}
@@ -195,24 +193,6 @@ export default function BlogIndex({ params }: Route.ComponentProps) {
                 ),
               };
             })()}
-          />
-        </div>
-
-        <div className="mt-48">
-          <Giscus
-            id="commments"
-            repo="kube/kube.io"
-            repoId="MDEwOlJlcG9zaXRvcnkzNTg3NDk2MjA"
-            category="Blog"
-            categoryId="DIC_kwDOFWIVtM4Cq5qX"
-            mapping="specific"
-            term={article.title}
-            theme="preferred_color_scheme"
-            reactionsEnabled="1"
-            emitMetadata="0"
-            inputPosition="top"
-            lang="en"
-            loading="lazy"
           />
         </div>
       </div>

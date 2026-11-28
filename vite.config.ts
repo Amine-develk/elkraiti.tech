@@ -4,18 +4,109 @@ import babel from "@rolldown/plugin-babel";
 import tailwindcss from "@tailwindcss/vite";
 import { vanillaExtractPlugin } from "@vanilla-extract/vite-plugin";
 import { reactCompilerPreset } from "@vitejs/plugin-react";
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 import rehypeKatex from "rehype-katex";
 import rehypeMermaid from "rehype-mermaid";
 import rehypePrettyCode from "rehype-pretty-code";
 import remarkFrontmatter from "remark-frontmatter";
 import remarkMath from "remark-math";
 import remarkMdxFrontmatter from "remark-mdx-frontmatter";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 
-import refractionDisplacementMapPlugin from "./app/data/articles/2025_10_04_liquid_glass_css_svg/vitePlugin.ts";
+import fm from "front-matter";
+import * as glob from "glob";
+import { createProjectOgImage } from "./app/utils/projectOgImage.tsx";
 import { createFavicon } from "./createFavicon.ts";
 import faviconsPlugin from "./faviconsPlugin.ts";
+
+function projectOgImagesPlugin(): Plugin {
+  let clientOutputDirectory: string | undefined;
+
+  return {
+    name: "project-og-images",
+    configResolved(config) {
+      if (config.command === "build") {
+        clientOutputDirectory = resolve(config.root, "build/client");
+      }
+    },
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        const url = new URL(request.url ?? "/", "http://localhost");
+        const match = url.pathname.match(
+          /^\/projects\/([a-z0-9]+(?:-[a-z0-9]+)*)\/og-image\.png$/,
+        );
+        if (request.method !== "GET" || !match) {
+          next();
+          return;
+        }
+
+        const project = readProjectMetadata().find(
+          (metadata) => metadata.slug === match[1],
+        );
+        if (!project) {
+          response.statusCode = 404;
+          response.end("Project not found");
+          return;
+        }
+
+        const image = createProjectOgImage(project);
+        response.statusCode = 200;
+        response.setHeader("Content-Type", "image/png");
+        response.setHeader("Cache-Control", "public, max-age=3600");
+        response.end(image);
+      });
+    },
+    closeBundle() {
+      if (!clientOutputDirectory) return;
+
+      for (const project of readProjectMetadata()) {
+        const outputPath = resolve(
+          clientOutputDirectory,
+          "projects",
+          project.slug,
+          "og-image.png",
+        );
+        mkdirSync(dirname(outputPath), { recursive: true });
+        writeFileSync(outputPath, createProjectOgImage(project));
+      }
+    },
+  };
+}
+
+function readProjectMetadata() {
+  return glob
+    .sync("./app/data/projects/**/project.mdx")
+    .flatMap((file) => {
+      const source = readFileSync(file, "utf8");
+      const metadata = fm(source).attributes as {
+        slug?: unknown;
+        title?: unknown;
+        cardTitleOffsetY?: unknown;
+        published?: unknown;
+      };
+      if (metadata.published !== true) return [];
+
+      if (
+        typeof metadata.slug !== "string" ||
+        typeof metadata.title !== "string" ||
+        (metadata.cardTitleOffsetY !== undefined &&
+          typeof metadata.cardTitleOffsetY !== "number")
+      ) {
+        throw new Error(`Published project has invalid metadata: ${file}`);
+      }
+
+      return [
+        {
+          slug: metadata.slug,
+          title: metadata.title,
+          ...(typeof metadata.cardTitleOffsetY === "number" && {
+            cardTitleOffsetY: metadata.cardTitleOffsetY,
+          }),
+        },
+      ];
+    });
+}
 
 export default defineConfig({
   oxc: {
@@ -87,6 +178,7 @@ export default defineConfig({
       ],
     }),
     vanillaExtractPlugin(),
+    projectOgImagesPlugin(),
     reactRouter(),
     babel({
       presets: [reactCompilerPreset()],
@@ -96,6 +188,5 @@ export default defineConfig({
       appName: "KUBE",
       path: "/favicons",
     }),
-    refractionDisplacementMapPlugin(),
   ],
 });

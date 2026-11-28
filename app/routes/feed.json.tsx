@@ -2,7 +2,7 @@ import type { LoaderFunctionArgs } from "react-router";
 import { getFeedData } from "../data/feeds";
 
 export async function loader(_: LoaderFunctionArgs) {
-  const { posts, config } = getFeedData();
+  const { projects, config } = getFeedData();
 
   const feed = {
     version: "https://jsonfeed.org/version/1.1",
@@ -14,13 +14,13 @@ export async function loader(_: LoaderFunctionArgs) {
       name: config.author.name,
       url: config.author.url,
     },
-    items: posts.map((post) => ({
-      id: `${config.origin}/blog/${post.slug}`,
-      url: `${config.origin}/blog/${post.slug}`,
-      title: post.title,
-      content_text: post.description || "",
-      date_published: new Date(post.date).toISOString(),
-      date_modified: new Date(post.date).toISOString(), // Assuming publish date = modified date
+    items: projects.map((project) => ({
+      id: `${config.origin}/projects/${project.slug}`,
+      url: `${config.origin}/projects/${project.slug}`,
+      title: project.title,
+      content_text: project.description || "",
+      date_published: new Date(project.date).toISOString(),
+      date_modified: new Date(project.date).toISOString(), // Assuming publish date = modified date
     })),
   };
 

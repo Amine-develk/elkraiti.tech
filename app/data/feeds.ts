@@ -1,4 +1,4 @@
-import { getAllPosts } from "./blog";
+import { getAllProjects } from "./projects";
 
 export interface FeedConfig {
   title: string;
@@ -12,19 +12,19 @@ export interface FeedConfig {
 }
 
 export function getFeedData() {
-  const posts = getAllPosts();
+  const projects = getAllProjects();
   const config: FeedConfig = {
-    title: "kube.io",
-    description: "Articles and notes",
+    title: "elkraiti.tech",
+    description: "Projects and case studies",
     origin: "https://elkraiti.tech",
     author: {
       name: "amine",
-      email: "elkraitia@gmail.com",
+      email: "work.elkraiti@gmail.com",
       url: "https://elkraiti.tech",
     },
   };
 
-  return { posts, config };
+  return { projects, config };
 }
 
 export function escapeXml(value: string) {

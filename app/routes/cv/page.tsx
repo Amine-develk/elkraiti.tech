@@ -9,11 +9,11 @@ import { Timeline } from "./Timeline";
 
 export const meta = () => {
   const tags = createMetaTags({
-    title: "Curriculum Vitae — kube.io",
+    title: "Curriculum Vitae — elkraiti.tech",
     description:
-      "Professional experience and background of kube, a freelance software engineer specializing in frontend development and UI/UX design.",
-    url: "https://kube.io/cv",
-    image: "https://kube.io/og-image.png",
+      "Professional experience and background of Amine, a freelance software engineer specializing in backend development and API design.",
+    url: "https://elkraiti.tech/cv",
+    image: "https://elkraiti.tech/og-image.png",
     type: "profile",
   });
 
@@ -39,7 +39,7 @@ export default function CVPage() {
   return (
     <div className="space-y-24">
       <H1 id="cv">
-        Curiculum Vitae{" "}
+        Curriculum Vitae{" "}
         <Link
           to="/cv.pdf"
           target="_blank"
@@ -107,6 +107,11 @@ export default function CVPage() {
       <section>
         <SectionTitle title="Experience" />
         <Timeline timeline={cv.work} />
+      </section>
+
+      <section>
+        <SectionTitle title="Certificates" />
+        <Timeline timeline={cv.certificates} subtitleInline />
       </section>
     </div>
   );
