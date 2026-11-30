@@ -1,17 +1,70 @@
 ---
-title: JWT Authentication Service
-slug: jwt-authentication-service
-date: 2026-10-04
-description: An authentication service for a movie application, built with FastAPI, React, and PostgreSQL.
-published: false
+title: "WordPress infrastructure with Docker"
+seoTitle: "Docker WordPress, NGINX and MariaDB Setup | Amine"
+subtitle: "Three containers, one HTTPS entry point: NGINX, WordPress and MariaDB, each built from its own Dockerfile."
+description: "How I built a WordPress stack with Docker Compose: NGINX with TLS, php-fpm and MariaDB in separate containers, with persistent volumes."
+project: Inception
+slug: docker-wordpress-infrastructure
+date: 2026-11-30 # TODO(Amine): real project date
+updated: 2026-11-30
+cover: /projects/inception/overview.svg
+coverAlt: "Diagram of the Inception stack: a browser reaches NGINX on port 443, which forwards to WordPress with php-fpm, which queries MariaDB, all inside one Docker network with two persistent volumes"
+scope: Docker infrastructure
+stack:
+  - Docker
+  - NGINX
+  - WordPress
+  - PHP-FPM
+  - MariaDB
+  - Shell
+  - Linux
+repositoryUrl: https://github.com/Amine-develk/inception
+published: true
 ---
 
-## Overview
+A container is not a small virtual machine, and treating it like one is how Docker setups break. The Inception infrastructure had to serve a WordPress site from three isolated services, each built from its own Dockerfile, with nothing reachable from outside except one HTTPS port.
 
-## My contribution
+Inception is a system-administration project from the 42 curriculum. I designed and built the whole stack inside a virtual machine: the Dockerfiles, the Compose file, the NGINX and MariaDB configuration, and the WordPress setup.
+
+The core design is deliberately strict: NGINX is the only entry point, on port 443 with TLS 1.2 or 1.3. It passes PHP requests to WordPress running php-fpm, which talks to MariaDB over a private Docker network. Two volumes keep the site files and the database alive when the containers are destroyed and rebuilt.
+
+## Workflow
+
+A request starts at NGINX, which terminates TLS. Static files are served directly. Anything PHP is handed to the WordPress container over FastCGI, where php-fpm runs the code and queries MariaDB. The response travels back the same way, and the browser never sees anything but port 443.
+
+Each service has its own container and its own responsibility: NGINX never runs PHP, WordPress never serves TLS, and MariaDB is never reachable from outside the Docker network.
+
+<figure>
+  <img
+    src="/projects/inception/request-flow.svg"
+    alt="Sequence diagram between browser, NGINX, WordPress with php-fpm and MariaDB: HTTPS request on port 443, FastCGI call on port 9000, SQL query on port 3306, then the rows, the rendered page and the TLS response flow back."
+    width="860"
+    height="345"
+    loading="lazy"
+  />
+  <figcaption>
+    Read it top to bottom. One page view crosses three containers. The red steps are the database round trip: the one dependency that has to be ready before WordPress can answer anything.
+  </figcaption>
+</figure>
 
 ## Features
 
-## Technology
+- Three custom Dockerfiles, one per service, with no ready-made service images.
+- NGINX as the single entry point on port 443, accepting only TLS 1.2 and 1.3.
+- WordPress served by php-fpm in its own container, without NGINX inside it.
+- MariaDB in its own container, reachable only through the Docker network.
+- A dedicated Docker network connecting the three services.
+- Two persistent volumes, one for the website files and one for the database.
+- Configuration kept out of the images, through environment variables and credentials files.
+- Containers that restart automatically after a crash.
+- A custom local domain pointing to the virtual machine, started with a single Compose command.
 
-## Links
+## Why does WordPress start before its database is ready?
+
+Docker Compose starts containers in order, but starting is not the same as being ready. MariaDB's process exists long before it accepts connections, so a WordPress container that runs its installation immediately fails, and does so only on a cold start.
+
+TODO(Amine): write your real wrong turn here. What did you try first, and what exactly did the logs show when it failed?
+
+I made the WordPress container wait until the database answered before running its setup, and run that setup only on first boot so a restart never reinstalls the site. TODO(Amine): confirm this matches your implementation, and name the exact check you used.
+
+TODO(Amine): your measured result. For example, how many cold starts out of N reached a working site, with the method (clean volumes, same machine).

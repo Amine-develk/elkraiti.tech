@@ -9,6 +9,16 @@ export type ProjectMetadata = {
   titleMobileSizeRatio?: number;
   cardTitleOffsetY?: number;
   image?: string;
+  seoTitle?: string;
+  subtitle?: string;
+  cover?: string;
+  coverAlt?: string;
+  updated?: string;
+  readTime?: number;
+  role?: string;
+  team?: number;
+  scope?: string;
+  stack?: string[];
   published?: boolean;
 };
 
@@ -64,6 +74,38 @@ export function getAllProjects() {
           }),
           ...(typeof metadata.image === "string" && {
             image: metadata.image,
+          }),
+          ...(typeof metadata.seoTitle === "string" && {
+            seoTitle: metadata.seoTitle,
+          }),
+          ...(typeof metadata.subtitle === "string" && {
+            subtitle: metadata.subtitle,
+          }),
+          ...(typeof metadata.cover === "string" && {
+            cover: metadata.cover,
+          }),
+          ...(typeof metadata.coverAlt === "string" && {
+            coverAlt: metadata.coverAlt,
+          }),
+          ...(typeof metadata.updated === "string" && {
+            updated: metadata.updated,
+          }),
+          ...(typeof metadata.readTime === "number" && {
+            readTime: metadata.readTime,
+          }),
+          ...(typeof metadata.role === "string" && {
+            role: metadata.role,
+          }),
+          ...(typeof metadata.team === "number" && {
+            team: metadata.team,
+          }),
+          ...(typeof metadata.scope === "string" && {
+            scope: metadata.scope,
+          }),
+          ...(Array.isArray(metadata.stack) && {
+            stack: metadata.stack.filter(
+              (item): item is string => typeof item === "string",
+            ),
           }),
           published: true as const,
           content: module.default,

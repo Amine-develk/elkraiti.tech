@@ -1,56 +1,78 @@
 ---
-title: Nightflex
-slug: nightflex
-date: 2026-11-17
-description: A team-built video streaming platform that streams BitTorrent downloads while they are still in progress.
+title: "JWT authentication service"
+seoTitle: "FastAPI Auth Service: JWT Session Revocation | Amine"
+subtitle: "Logout that actually logs out: short-lived JWTs backed by a session check in PostgreSQL."
+description: "How I built Nightflex's auth service in FastAPI: 15-minute JWTs, hashed refresh tokens and a session check that makes logout instant."
+project: Nightflex
+slug: nightflex-fastapi-auth-service
+date: 2026-10-17
+updated: 2026-11-29
+readTime: 3
+cover: /projects/nightflex/nightflex-auth-service-cover.png
+coverAlt: "Nightflex sign-in page with password and OAuth authentication options"
+scope: auth-service
+stack:
+  - React
+  - TypeScript
+  - React Router
+  - Python
+  - FastAPI
+  - PostgreSQL
+  - SQLAlchemy
+  - Docker
+  - Nginx
 repositoryUrl: https://github.com/aboubakr-jelloulat/nightflex
 published: true
 ---
 
-<ul className="flex gap-2 flex-wrap">
-  {[
-    "React",
-    "TypeScript",
-    "Vite",
-    "React Router",
-    "Python",
-    "FastAPI",
-    "PostgreSQL",
-    "SQLAlchemy",
-    "Docker",
-    "Nginx",
-  ].map((item) => (
-    <li
-      key={item}
-      className="border-gray-400 text-gray-400 border rounded-sm text-[0.7rem] uppercase px-[3px] py-px whitespace-nowrap list-none"
-    >
-      {item}
-    </li>
-  ))}
-</ul>
 
-## Overview
+A JWT is secure only while it is being used correctly. The Nightflex authentication service had to handle sign-in, account recovery, OAuth, two-factor verification, profile changes and logout without leaving an old access token usable after a user signed out.
 
-Nightflex is a video-streaming platform built as part of the 42 curriculum. It lets people discover movies and start watching a BitTorrent download as soon as enough video data is available, while the rest continues downloading in the background.
+Nightflex is a movie streaming platform built by a four-person team for the 42 curriculum. I managed planning and task ownership, then designed and implemented the authentication service from account registration through session revocation.
 
-The application is split into independent services, with a React and TypeScript frontend and a Python/FastAPI backend. Docker Compose brings the services and supporting infrastructure together.
+The core design is deliberately simple: a 15-minute JWT access token identifies a session, while PostgreSQL confirms that the session still exists and remains active on every protected request. Revoking the session therefore rejects the old JWT immediately, instead of waiting for it to expire.
 
-## My contribution
+### Workflow
 
-I worked as a project manager and developer. I coordinated planning, task ownership, and team communication, and designed and implemented the authentication service.
+A login starts with credential or OAuth verification. The service creates a PostgreSQL session, stores only a hash of the random refresh token, and returns a short-lived JWT plus an HttpOnly refresh-token cookie. The browser never needs access to the refresh-token value.
 
-The authentication work includes account registration, email verification, password-based sign-in, OAuth 2.0 sign-in and account linking, email-based two-factor verification, session management, password recovery, and profile management.
+On each protected request, the service verifies the JWT signature, issuer, audience and expiry. It then checks the user and session in PostgreSQL. This extra database lookup is the trade-off that makes logout and account-wide security changes take effect immediately.
 
-## Product features
 
-- Discover movies, search titles, and browse categories.
-- Start or reuse a torrent download and track its progress.
-- Stream supported video while the download continues, with HTTP byte-range seeking.
-- Save movies to a watchlist, keep watch history, and leave comments.
-- Convert MKV video to browser-compatible fragmented MP4 with FFmpeg when needed.
-- Protect services with HTTPS, a web application firewall, rate limits, and centrally managed secrets.
-- Monitor services and infrastructure with Prometheus and Grafana.
+<figure>
+  <img
+    src="/projects/nightflex/auth-flow.svg"
+    alt="Authentication sequence between the browser, auth-service and PostgreSQL, including login, session storage, JWT issuance and protected-request validation"
+    width="760"
+    height="372"
+    loading="lazy"
+  />
+  <figcaption>
+    Login establishes the session once; every later protected request validates
+    both the JWT and the PostgreSQL session. Revoking that session is the single
+    enforcement point for immediate logout.
+  </figcaption>
+</figure>
 
-## Team
+### Features
 
-Nightflex was built by a four-person team. Service ownership was split across authentication, torrent downloads, discovery and streaming, social features, cybersecurity, and monitoring.
+- Registration with email verification and Argon2 password hashing.
+- Password sign-in with repeated-attempt rate limits.
+- OAuth 2.0 sign-in with Google, Facebook and 42, including account linking.
+- Optional email 2FA with five-minute codes and a five-attempt limit.
+- 15-minute HS256 access JWTs and seven-day refresh tokens.
+- Refresh-token hashes stored in PostgreSQL instead of plaintext values.
+- HttpOnly cookies to keep refresh tokens out of JavaScript.
+- Immediate session revocation for logout and security-sensitive profile changes.
+- Profile, avatar, password recovery and account-deletion workflows.
+
+
+### Revoke a JWT before it expires
+
+A signed JWT normally proves only that the token was issued and is not yet expired. Logout cannot invalidate a token that a server checks without maintaining state.
+
+I paired every access JWT with a PostgreSQL session ID and checked that session on protected requests. Logout revokes the session, so the next request containing the old JWT is rejected immediately even if the JWT itself has not expired.
+
+Logout now has server-side enforcement rather than browser-side behavior alone. The access token remains short-lived, but a revoked session stops it from continuing to authorize requests.
+
+

@@ -91,7 +91,10 @@ export function createMetaTags(config: MetaConfig) {
 export function createProjectMeta(project: ProjectMetadata) {
   const url = `https://${DEFAULT_META.siteName}/projects/${project.slug}`;
   const publishDate = new Date(project.date).toISOString();
-  const title = `${project.title} — ${DEFAULT_META.siteName}`;
+  const modifiedDate = project.updated
+    ? new Date(project.updated).toISOString()
+    : publishDate;
+  const title = `${project.seoTitle || project.title} — ${DEFAULT_META.siteName}`;
 
   const ogImageUrl = `https://${DEFAULT_META.siteName}/projects/${project.slug}/og-image.png`;
 
@@ -102,7 +105,7 @@ export function createProjectMeta(project: ProjectMetadata) {
     image: project.image || ogImageUrl,
     type: "article",
     publishDate,
-    modifiedDate: publishDate,
+    modifiedDate,
   });
 }
 
@@ -129,7 +132,7 @@ export function createProjectStructuredData(project: ProjectMetadata) {
       },
     },
     dateCreated: project.date,
-    dateModified: project.date,
+    dateModified: project.updated || project.date,
     mainEntityOfPage: {
       "@type": "WebPage",
       "@id": `https://${DEFAULT_META.siteName}/projects/${project.slug}`,

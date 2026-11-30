@@ -12,7 +12,7 @@ export async function loader(_: LoaderFunctionArgs) {
         ? escapeXml(project.description)
         : "";
       const published = new Date(project.date).toISOString();
-      const updated = new Date(project.date).toISOString(); // Assuming publish date = update date
+      const updated = new Date(project.updated || project.date).toISOString();
 
       return `  <entry>
     <title>${title}</title>

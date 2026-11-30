@@ -20,7 +20,7 @@ export async function loader(_: LoaderFunctionArgs) {
       title: project.title,
       content_text: project.description || "",
       date_published: new Date(project.date).toISOString(),
-      date_modified: new Date(project.date).toISOString(), // Assuming publish date = modified date
+      date_modified: new Date(project.updated || project.date).toISOString(),
     })),
   };
 

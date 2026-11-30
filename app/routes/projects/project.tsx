@@ -29,20 +29,30 @@ export default function ProjectPage({ params }: Route.ComponentProps) {
 
   const { slug } = project;
   const date = new Date(project.date);
+  const updatedDate = project.updated ? new Date(project.updated) : date;
+  const monthNames = [
+    "JAN",
+    "FEB",
+    "MAR",
+    "APR",
+    "MAI",
+    "JUN",
+    "JUL",
+    "AUG",
+    "SEP",
+    "OCT",
+    "NOV",
+    "DEC",
+  ];
+  const publishedLabel = `${date.getUTCFullYear()} · ${monthNames[date.getUTCMonth()]} ${date.getUTCDate()}`;
+  const updatedLabel = `${monthNames[updatedDate.getUTCMonth()]} ${updatedDate.getUTCDate()}, ${updatedDate.getUTCFullYear()}`;
+  const readTime = project.readTime ?? 3;
   const ProjectContent = project.content;
-  const titleFontSizeMobile = `${4 * (project.titleMobileSizeRatio ?? 1)}rem`;
-
   // Structured data for this project.
   const structuredData = createProjectStructuredData(project);
 
   return (
-    <div
-      style={
-        {
-          "--titleFontSizeMobile": titleFontSizeMobile,
-        } as React.CSSProperties
-      }
-    >
+    <div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -50,32 +60,36 @@ export default function ProjectPage({ params }: Route.ComponentProps) {
         }}
       />
 
-      <h1
-        className={`text-[1.8rem] sm:text-[2rem] tracking-wide font-light mb-1`}
-      >
-        <Link to="/projects" viewTransition>
-          <span
-            style={{ viewTransitionName: "hero-title-projects" }}
-            className="[view-transition-class:herotitle]"
-          >
-            Projects
-          </span>
-        </Link>
-      </h1>
-
       <div style={{ viewTransitionName: `project-container-${slug}` }}>
-        <div className="flex gap-6 mb-14">
-          <TimelineDateSquare
-            style={{ viewTransitionName: `project-date-${slug}` }}
-            className="mt-[0.59rem]"
-            date={{
-              year: date.getUTCFullYear(),
-              month: date.getUTCMonth(),
-              day: date.getUTCDate(),
-            }}
-          />
-          <div className="flex min-w-0 flex-1 items-start gap-4">
-            <h1 className="min-w-0 flex-1 text-(size:--titleFontSizeMobile) leading-(--titleFontSizeMobile) sm:text-[4rem] sm:leading-[4rem] lg:text-[5rem] lg:leading-[4.7rem] md:text-[4rem] md:leading-[3.9rem] tracking-wide font-bold mt-[3px]">
+        <div className="mb-10">
+          <div className="flex flex-wrap items-center gap-2 text-xl leading-7 text-gray-500 dark:text-gray-400 sm:text-2xl sm:leading-8">
+            <Link
+              to="/projects"
+              viewTransition
+              className="hover:text-gray-900 dark:hover:text-gray-100"
+              style={{ viewTransitionName: "hero-title-projects" }}
+            >
+              Projects
+            </Link>
+            <span>/</span>
+            <span>{publishedLabel}</span>
+            <span>·</span>
+            <span>{readTime} min read</span>
+            <span className="hidden sm:inline">·</span>
+            <span className="hidden sm:inline">updated {updatedLabel}</span>
+          </div>
+
+          <div className="mt-6 flex min-w-0 items-start gap-4">
+            <TimelineDateSquare
+              style={{ viewTransitionName: `project-date-${slug}` }}
+              className="mt-[0.59rem] shrink-0"
+              date={{
+                year: date.getUTCFullYear(),
+                month: date.getUTCMonth(),
+                day: date.getUTCDate(),
+              }}
+            />
+            <h1 className="min-w-0 flex-1 line-clamp-2 text-[2.5rem] leading-[1.02] tracking-wide font-bold mt-[3px] sm:text-[3.25rem] sm:leading-[1.02] lg:text-[4rem] lg:leading-[1.02]">
               <span
                 style={{ viewTransitionName: `project-title-${slug}` }}
                 className="[view-transition-class:project-title]"
@@ -95,6 +109,37 @@ export default function ProjectPage({ params }: Route.ComponentProps) {
               </a>
             )}
           </div>
+
+          {project.subtitle && (
+            <p className="mt-5 max-w-3xl text-xl leading-7 text-gray-600 dark:text-gray-300 sm:text-2xl sm:leading-8">
+              {project.subtitle}
+            </p>
+          )}
+
+          {project.cover && (
+            <figure className="mt-10 overflow-hidden rounded-md border border-gray-300/70 bg-black dark:border-gray-700">
+              <img
+                src={project.cover}
+                alt={project.coverAlt || project.title}
+                width="1376"
+                height="900"
+                className="w-full object-cover"
+              />
+            </figure>
+          )}
+
+          {project.stack?.length && (
+            <ul className="mt-8 flex list-none flex-wrap gap-2">
+              {project.stack.map((item) => (
+                <li
+                  key={item}
+                  className="whitespace-nowrap rounded-sm border border-gray-400 px-[3px] py-px text-sm uppercase text-gray-500"
+                >
+                  {item}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
         <div className="space-y-6 text-[16px] leading-[22px]">
@@ -191,10 +236,61 @@ export default function ProjectPage({ params }: Route.ComponentProps) {
                     {children}
                   </blockquote>
                 ),
+                img: ({
+                  src,
+                  alt,
+                  width,
+                  height,
+                  loading,
+                }: {
+                  src: string;
+                  alt?: string;
+                  width?: number;
+                  height?: number;
+                  loading?: "eager" | "lazy";
+                }) => (
+                  <img
+                    src={src}
+                    alt={alt || ""}
+                    width={width}
+                    height={height}
+                    loading={loading}
+                    className="my-6 w-full rounded-md border border-gray-300/70 dark:border-gray-700"
+                  />
+                ),
+                figure: ({ children }: { children: any }) => (
+                  <figure className="my-8">{children}</figure>
+                ),
+                figcaption: ({ children }: { children: any }) => (
+                  <figcaption className="mt-3 text-sm leading-5 text-gray-600 dark:text-gray-400">
+                    {children}
+                  </figcaption>
+                ),
               };
             })()}
           />
         </div>
+
+        <footer className="mt-24 grid gap-12 sm:grid-cols-2">
+          <section>
+            <a
+              href="mailto:work.elkraiti@gmail.com"
+              className="inline-flex rounded-sm border border-gray-500 px-5 py-3 text-sm font-medium uppercase tracking-wider"
+            >
+              Get in touch
+            </a>
+          </section>
+
+          <section>
+            <Link
+              to="/projects"
+              viewTransition
+              className="inline-block text-xl font-medium underline underline-offset-4"
+            >
+              See all projects
+            </Link>
+          </section>
+        </footer>
       </div>
     </div>
   );
